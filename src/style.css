@@ -1,0 +1,203 @@
+/* Custom Scrollbar for the queue */
+.hide-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Neon Glow Utilities */
+.glow-cyan {
+    box-shadow: 0 0 25px rgba(0, 243, 255, 0.4), inset 0 0 15px rgba(0, 243, 255, 0.2);
+}
+
+.glow-magenta {
+    box-shadow: 0 0 25px rgba(255, 0, 255, 0.4), inset 0 0 15px rgba(255, 0, 255, 0.2);
+}
+
+.glow-text-cyan {
+    text-shadow: 0 0 15px rgba(0, 243, 255, 0.6);
+}
+
+.glow-text-magenta {
+    text-shadow: 0 0 15px rgba(255, 0, 255, 0.6);
+}
+
+/* Glassmorphism */
+.glass-panel {
+    background: rgba(25, 15, 40, 0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Vinyl Animation */
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.vinyl-active {
+    animation: spin 0.8s linear infinite;
+}
+
+.animate-spin-slow {
+    animation: spin 3s linear infinite;
+}
+
+body {
+    height: 100vh;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 50%, #1a1122 0%, #0a0510 100%);
+}
+
+.mask-linear-fade {
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+.mask-linear-fade-v {
+    mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent);
+}
+
+/* Knob and Slider Enhancements */
+.knob {
+    transition: transform 0.1s ease-out;
+    background: conic-gradient(from 180deg at 50% 50%, #222 0deg, #444 180deg, #222 360deg);
+}
+
+.knob .indicator {
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+}
+
+.tonearm {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-origin: 30px 30px;
+}
+
+.slider-handle-v,
+.slider-handle-h {
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    background: linear-gradient(135deg, #444 0%, #222 100%);
+}
+
+.track-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(140, 43, 238, 0.2);
+}
+
+/* Effects Button States */
+.fx-btn.active {
+    background: rgba(140, 43, 238, 0.4);
+    border-color: rgba(140, 43, 238, 0.6);
+    color: white;
+    box-shadow: 0 0 10px rgba(140, 43, 238, 0.3);
+}
+
+/* Modal Animation */
+#settings-modal {
+    transition: opacity 0.3s ease;
+}
+
+#settings-modal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Slider Smoothness */
+.slider-v-cont div,
+#crossfader {
+    transition: box-shadow 0.2s ease, transform 0.1s ease-out;
+}
+
+.slider-v-cont:hover div {
+    box-shadow: 0 0 15px rgba(140, 43, 238, 0.4);
+}
+
+/* Waveform Pulse */
+@keyframes wavePulse {
+    0% {
+        filter: brightness(1);
+    }
+
+    50% {
+        filter: brightness(1.8) saturate(1.2);
+    }
+
+    100% {
+        filter: brightness(1);
+    }
+}
+
+.scanning-bpm {
+    animation: wavePulse 0.5s infinite;
+}
+
+#lyrics-panel p {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.text-shadow-glow {
+    text-shadow: 0 0 20px rgba(255, 255, 255, 0.3), 0 0 10px rgba(0, 243, 255, 0.2);
+}
+
+.animate-in {
+    animation: fadeIn 0.5s ease-out forwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.waveform-active-bar {
+    filter: brightness(1.5);
+    box-shadow: 0 0 10px currentColor;
+}
+
+.lyric-line {
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-origin: center;
+}
+
+.lyric-line:hover {
+    color: white;
+    transform: scale(1.05);
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+}
+
+.lyric-line.active {
+    color: white;
+    font-weight: 700;
+    font-size: 1.5rem;
+    padding: 0.5rem 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 1rem;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5), 0 0 20px rgba(140, 43, 238, 0.4);
+}
+
+.lyric-line.inactive {
+    opacity: 0.2;
+    transform: scale(0.9);
+    filter: blur(0.5px);
+}
+
+#lyrics-panel {
+    mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
+}

@@ -1,0 +1,30 @@
+# Dependency directories
+node_modules/
+.npm/
+
+# Build artifacts
+dist/
+build/
+
+# Environment variables / Configs with keys
+.env
+.env.*
+yt-config.json
+
+# Large player script files (downloaded artifacts)
+*-player-script.js
+
+# Debug and test files
+debug*
+test*
+check*
+verify*
+list-*
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS metadata
+.DS_Store
+Thumbs.db

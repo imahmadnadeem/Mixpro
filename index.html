@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>MIX.PRO - Pro DJ Studio</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#8c2bee",
+                        "background-dark": "#0a0510",
+                        "deck-a": "#00f3ff",
+                        "deck-b": "#ff00ff",
+                        "surface": "#1e1629",
+                    },
+                    fontFamily: { "display": ["Space Grotesk", "sans-serif"] },
+                    borderRadius: { "DEFAULT": "0.5rem", "lg": "1rem", "full": "9999px" },
+                    backgroundImage: {
+                        'vinyl-texture': 'repeating-radial-gradient(#111 0, #111 2px, #222 3px, #222 4px)',
+                    }
+                },
+            },
+        }
+    </script>
+    <link rel="stylesheet" href="/src/style.css">
+    <style>
+        .active-cue {
+            background-color: var(--tw-color-primary);
+            color: white;
+            box-shadow: 0 0 15px rgba(140, 43, 238, 0.5);
+        }
+
+        .active-fx {
+            background-color: rgba(140, 43, 238, 0.4);
+            border-color: #8c2bee;
+        }
+    </style>
+</head>
+
+<body class="bg-background-dark text-white font-display overflow-hidden h-screen flex flex-col select-none">
+    <!-- Header -->
+    <header class="h-20 shrink-0 flex items-center justify-between px-6 bg-[#130b1c] border-b border-white/5 z-20">
+        <div class="flex items-center gap-6 flex-1">
+            <div class="flex items-center gap-2 text-primary">
+                <span class="material-symbols-outlined text-4xl">equalizer</span>
+                <span class="font-bold text-xl tracking-wider">MIX.PRO</span>
+            </div>
+
+            <div class="flex items-center gap-3 flex-1 pl-4 border-l border-white/10 relative">
+                <div
+                    class="flex items-center bg-surface border border-white/10 rounded-full px-4 h-10 w-80 focus-within:border-primary transition-all">
+                    <span class="material-symbols-outlined text-gray-400 text-sm">search</span>
+                    <input type="text" id="yt-search" placeholder="Search YouTube Music or Cloud Library..."
+                        class="bg-transparent border-none focus:ring-0 text-xs w-full text-white placeholder-gray-500" />
+                </div>
+                <!-- Search Results Overlay -->
+                <div id="search-results"
+                    class="absolute top-12 left-4 w-[450px] bg-surface border border-white/10 rounded-2xl shadow-2xl hidden z-50 overflow-hidden backdrop-blur-xl">
+                    <div
+                        class="p-3 text-[10px] font-bold text-gray-500 flex justify-between uppercase tracking-widest border-b border-white/5">
+                        <span>Global Library Results</span>
+                        <span class="text-primary">YouTube Music</span>
+                    </div>
+                    <div id="results-list" class="max-h-[400px] overflow-y-auto"></div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button id="yt-connect"
+                        class="h-10 px-4 bg-red-600/10 text-red-500 border border-red-500/20 rounded-full text-[10px] font-bold hover:bg-red-600 hover:text-white transition-all">YT
+                        SYNC</button>
+                    <button id="record-btn"
+                        class="h-10 px-4 bg-primary/10 text-primary border border-primary/20 rounded-full text-[10px] font-bold hover:bg-primary hover:text-white transition-all">REC</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-6 shrink-0 pl-6">
+            <div class="flex flex-col items-end">
+                <span class="text-[10px] text-gray-400 uppercase tracking-widest">Master BPM</span>
+                <span class="text-2xl font-bold text-primary tracking-tight" id="bpm-display">128.00</span>
+            </div>
+            <div class="h-10 w-[1px] bg-white/10"></div>
+            <button id="open-settings"
+                class="p-2 rounded-full hover:bg-white/5 text-gray-400 hover:text-white transition-colors"><span
+                    class="material-symbols-outlined">settings</span></button>
+            <div class="h-10 w-10 rounded-full bg-gradient-to-tr from-primary to-blue-500 p-[2px]">
+                <div class="h-full w-full rounded-full bg-black bg-cover bg-center"
+                    style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDkHOhBZNW1Pl-MsYWYQ0dd509CpD_1JMLPr_n86kenhuxo9vplzrQDMeU3jiq7STLXnEcngjOhl6x-wwGW537V1ry55BFkbbbrjYpshw61QeB-QKBS7CQgz36v7PALiQZPAgfAA0e-4U4GFRSYz8_lEp1y_1ONXRIaYEo1LVnMrKaQCezGYxXUOcyWwnmigzKPzUGEe-9RN6z0yI95SiwE1VTAJkdBi7yCDbDSMWGhXwJiyScqzA9NWYWzbUPgQdRvLDEFfgkWDpgG');">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Settings (Modal) -->
+    <div id="settings-modal"
+        class="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center hidden">
+        <div class="w-[500px] bg-surface border border-white/10 rounded-3xl p-8 shadow-2xl">
+            <h3 class="text-xl font-bold mb-6">Studio Settings</h3>
+            <div class="space-y-4">
+                <div class="flex justify-between items-center"><span class="text-sm">Sample Rate</span><span
+                        class="text-xs text-primary">48kHz</span></div>
+                <div class="flex justify-between items-center"><span class="text-sm">Spectral View</span><input
+                        type="checkbox" checked /></div>
+            </div>
+            <button id="close-settings" class="w-full mt-8 py-3 bg-primary rounded-xl font-bold">CLOSE</button>
+        </div>
+    </div>
+
+    <!-- Main Studio -->
+    <main class="flex-1 flex gap-6 p-6 min-h-0 w-full overflow-hidden">
+        <!-- Deck A -->
+        <section class="flex-1 flex flex-col gap-4">
+            <div class="flex justify-between items-end px-2">
+                <div class="order-2 text-right">
+                    <h2 class="text-deck-a font-bold text-lg uppercase">Deck A</h2>
+                    <p class="text-white/80 text-sm truncate" id="title-a">No Track Loaded</p>
+                </div>
+                <div class="order-1">
+                    <button id="load-file-a"
+                        class="text-[9px] border border-deck-a/40 px-2 py-1 rounded-md text-deck-a hover:bg-deck-a hover:text-black mb-1 transition-all">LOAD
+                        LOCAL FILE</button>
+                    <input type="file" id="file-input-a" class="hidden" accept="audio/*" />
+                    <p class="text-2xl font-bold font-mono tracking-tighter" id="time-a">00:00</p>
+                    <p class="text-xs text-deck-a font-mono" id="remain-a">-00:00</p>
+                </div>
+            </div>
+            <div class="flex-1 relative flex items-center justify-center">
+                <div id="disc-a"
+                    class="relative w-[320px] h-[320px] rounded-full bg-[#111] border-4 border-[#222] shadow-2xl flex items-center justify-center overflow-hidden glow-cyan shrink-0">
+                    <div id="vinyl-wrapper-a" class="absolute inset-0 flex items-center justify-center">
+                        <div id="vinyl-texture-a" class="absolute inset-2 rounded-full bg-vinyl-texture opacity-80">
+                        </div>
+                        <div id="album-art-a"
+                            class="absolute w-28 h-28 rounded-full bg-white bg-cover bg-center border-4 border-[#111] shadow-inner"
+                            style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDPGbBNRBdUd6JAKkoUVdoLZzqyySWLHBqU19IDlTJVwbwvZfaPGJNKVfAeh8RpFfBmwfY9Uh-E_goz2dX_CkTmE2YO6QD8ioa0H3N_mbmQ2sZZoSZCBdPUjaQaeel_ecodjedyM6ilikPlpGNIYtzrubkcv5vJYZwXkEA_SlTBnW2wHf0oVla4LzpBgIq6ImEzoGnO6x9eNhvwK_OsV9EX0F1j5jp_ZMg7_-SsjYcd5jxa5keLEN_lTQOtVCpCE1uGNV1X0AZXLq_Q');">
+                            <div
+                                class="absolute top-2 left-1/2 -translate-x-1/2 w-2 h-2 bg-white rounded-full shadow-[0_0_10px_white]">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="tone-arm-a"
+                    class="absolute top-0 right-10 w-3 h-48 bg-gray-700 origin-top rounded-full z-10 opacity-80 tonearm"
+                    style="transform: rotate(0deg)">
+                    <div
+                        class="absolute bottom-0 left-1/2 -translate-x-1/2 w-8 h-10 bg-gray-800 rounded-lg shadow-xl border border-white/5">
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-2 px-2 mt-[-10px]">
+                <button
+                    class="fx-btn flex-1 h-12 rounded-xl bg-surface border border-white/5 text-[10px] font-bold uppercase transition-all flex flex-col items-center justify-center gap-1 hover:border-primary/50 relative overflow-hidden group"
+                    data-deck="a" data-fx="echo">
+                    <div
+                        class="absolute inset-x-0 bottom-0 h-1 bg-primary/20 scale-x-0 group-[.active-fx]:scale-x-100 transition-transform">
+                    </div>
+                    <span class="material-symbols-outlined text-sm">reverb</span>
+                    <span>ECHO FX</span>
+                </button>
+                <button
+                    class="fx-btn flex-1 h-12 rounded-xl bg-surface border border-white/5 text-[10px] font-bold uppercase transition-all flex flex-col items-center justify-center gap-1 hover:border-primary/50 relative overflow-hidden group"
+                    data-deck="a" data-fx="filter">
+                    <div
+                        class="absolute inset-x-0 bottom-0 h-1 bg-primary/20 scale-x-0 group-[.active-fx]:scale-x-100 transition-transform">
+                    </div>
+                    <span class="material-symbols-outlined text-sm">filter_alt</span>
+                    <div class="flex items-center gap-1">
+                        <span>FILTER</span>
+                        <span id="filter-type-a" class="text-[8px] bg-primary/20 px-1 rounded text-primary">LPF</span>
+                    </div>
+                </button>
+            </div>
+            <div id="waveform-container-a"
+                class="h-24 bg-[#151020] rounded-xl overflow-hidden relative border border-white/5">
+                <div class="absolute inset-0 bg-gradient-to-r from-blue-900/40 via-purple-900/40 to-blue-900/40"></div>
+                <div id="waveform-a"
+                    class="absolute inset-0 flex items-end justify-between px-1 gap-[1px] opacity-80 transition-transform">
+                </div>
+                <div id="playhead-a"
+                    class="absolute top-0 bottom-0 left-1/2 w-[2px] bg-white shadow-[0_0_10px_white] z-10"></div>
+            </div>
+            <div class="flex items-center justify-between gap-4">
+                <div class="flex gap-2">
+                    <button id="prev-a"
+                        class="h-12 w-12 rounded-full bg-surface border border-white/10 flex items-center justify-center hover:bg-white/10 text-deck-a"><span
+                            class="material-symbols-outlined">skip_previous</span></button>
+                    <button id="pause-a"
+                        class="h-12 w-12 rounded-full bg-surface border border-white/10 flex items-center justify-center hover:bg-white/10 hidden"><span
+                            class="material-symbols-outlined">pause</span></button>
+                    <button id="play-a"
+                        class="h-12 w-20 rounded-full bg-deck-a text-black font-bold flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-lg"><span
+                            class="material-symbols-outlined">play_arrow</span></button>
+                </div>
+                <div class="flex gap-2">
+                    <button id="sync-a"
+                        class="h-10 px-3 bg-deck-a/10 border border-deck-a/20 text-deck-a text-[10px] font-bold rounded-md hover:bg-deck-a hover:text-black transition-all">SYNC</button>
+                    <button class="h-10 w-10 cue-btn rounded-md border border-white/10 text-gray-400 font-bold text-xs"
+                        data-deck="a" data-cue="1">1</button>
+                    <button class="h-10 w-10 cue-btn rounded-md border border-white/10 text-gray-400 font-bold text-xs"
+                        data-deck="a" data-cue="2">2</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mixer Center -->
+        <section class="max-w-[420px] w-full shrink-0 flex flex-col gap-4 relative z-10">
+            <div class="flex-1 glass-panel rounded-2xl p-6 flex flex-col relative overflow-hidden">
+                <div class="flex-1 flex flex-col items-center justify-center p-4 relative min-h-0">
+                    <div id="lyrics-panel"
+                        class="h-full flex flex-col items-center gap-4 overflow-y-auto scroll-smooth hide-scrollbar p-6 w-full">
+                        <p class="text-white/20 text-[10px] uppercase tracking-widest animate-pulse">Waiting for Stream
+                        </p>
+                    </div>
+                </div>
+                <button id="magic-transition"
+                    class="absolute bottom-6 left-1/2 -translate-x-1/2 h-14 w-14 rounded-full bg-primary flex items-center justify-center shadow-xl animate-pulse hover:animate-none transition-transform"><span
+                        class="material-symbols-outlined text-white text-3xl">swap_calls</span></button>
+            </div>
+            <button id="master-sync"
+                class="h-12 w-full rounded-full bg-surface border border-white/10 text-gray-300 font-bold tracking-widest hover:bg-white/5 transition-all uppercase flex items-center justify-center gap-2"><span
+                    class="material-symbols-outlined text-sm">sync</span> Master Sync</button>
+        </section>
+
+        <!-- Deck B -->
+        <section class="flex-1 flex flex-col gap-4">
+            <div class="flex justify-between items-end px-2">
+                <div class="text-right order-2">
+                    <h2 class="text-deck-b font-bold text-lg uppercase text-right">Deck B</h2>
+                    <p class="text-white/80 text-sm truncate" id="title-b">Empty Studio</p>
+                </div>
+                <div class="order-1">
+                    <button id="load-file-b"
+                        class="text-[9px] border border-deck-b/40 px-2 py-1 rounded-md text-deck-b hover:bg-deck-b hover:text-black mb-1 transition-all">LOAD
+                        LOCAL FILE</button>
+                    <input type="file" id="file-input-b" class="hidden" accept="audio/*" />
+                    <p class="text-2xl font-bold font-mono tracking-tighter" id="time-b">00:00</p>
+                    <p class="text-xs text-deck-b font-mono" id="remain-b">-00:00</p>
+                </div>
+            </div>
+            <div class="flex-1 relative flex items-center justify-center">
+                <div id="disc-b"
+                    class="relative w-[320px] h-[320px] rounded-full bg-[#111] border-4 border-[#222] flex items-center justify-center overflow-hidden glow-magenta shrink-0">
+                    <div id="vinyl-wrapper-b" class="absolute inset-0 flex items-center justify-center">
+                        <div id="vinyl-texture-b" class="absolute inset-2 rounded-full bg-vinyl-texture opacity-80">
+                        </div>
+                        <div id="album-art-b"
+                            class="absolute w-28 h-28 rounded-full bg-white bg-cover bg-center border-4 border-[#111] shadow-inner"
+                            style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDPGbBNRBdUd6JAKkoUVdoLZzqyySWLHBqU19IDlTJVwbwvZfaPGJNKVfAeh8RpFfBmwfY9Uh-E_goz2dX_CkTmE2YO6QD8ioa0H3N_mbmQ2sZZoSZCBdPUjaQaeel_ecodjedyM6ilikPlpGNIYtzrubkcv5vJYZwXkEA_SlTBnW2wHf0oVla4LzpBgIq6ImEzoGnO6x9eNhvwK_OsV9EX0F1j5jp_ZMg7_-SsjYcd5jxa5keLEN_lTQOtVCpCE1uGNV1X0AZXLq_Q');">
+                            <div
+                                class="absolute top-2 left-1/2 -translate-x-1/2 w-2 h-2 bg-white rounded-full shadow-[0_0_10px_white]">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="tone-arm-b"
+                    class="absolute top-0 left-10 w-3 h-48 bg-gray-700 origin-top rounded-full z-10 opacity-80 tonearm -scale-x-100"
+                    style="transform: rotate(0deg)">
+                    <div
+                        class="absolute bottom-0 left-1/2 -translate-x-1/2 w-8 h-10 bg-gray-800 rounded-lg shadow-xl border border-white/5">
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-2 px-2 mt-[-10px] flex-row-reverse">
+                <button
+                    class="fx-btn flex-1 h-12 rounded-xl bg-surface border border-white/5 text-[10px] font-bold uppercase transition-all flex flex-col items-center justify-center gap-1 hover:border-primary/50 relative overflow-hidden group"
+                    data-deck="b" data-fx="echo">
+                    <div
+                        class="absolute inset-x-0 bottom-0 h-1 bg-primary/20 scale-x-0 group-[.active-fx]:scale-x-100 transition-transform">
+                    </div>
+                    <span class="material-symbols-outlined text-sm">reverb</span>
+                    <span>ECHO FX</span>
+                </button>
+                <button
+                    class="fx-btn flex-1 h-12 rounded-xl bg-surface border border-white/5 text-[10px] font-bold uppercase transition-all flex flex-col items-center justify-center gap-1 hover:border-primary/50 relative overflow-hidden group"
+                    data-deck="b" data-fx="filter">
+                    <div
+                        class="absolute inset-x-0 bottom-0 h-1 bg-primary/20 scale-x-0 group-[.active-fx]:scale-x-100 transition-transform">
+                    </div>
+                    <span class="material-symbols-outlined text-sm">filter_alt</span>
+                    <div class="flex items-center gap-1">
+                        <span>FILTER</span>
+                        <span id="filter-type-b" class="text-[8px] bg-primary/20 px-1 rounded text-primary">LPF</span>
+                    </div>
+                </button>
+            </div>
+            <div id="waveform-container-b"
+                class="h-24 bg-[#151020] rounded-xl overflow-hidden relative border border-white/5">
+                <div class="absolute inset-0 bg-gradient-to-r from-pink-900/30 to-purple-900/30"></div>
+                <div id="waveform-b"
+                    class="absolute inset-0 flex items-end justify-between px-1 gap-[1px] opacity-80 transition-transform">
+                </div>
+                <div id="playhead-b"
+                    class="absolute top-0 bottom-0 left-1/2 w-[2px] bg-white shadow-[0_0_10px_white] z-10"></div>
+            </div>
+            <div class="flex items-center justify-between gap-4 flex-row-reverse">
+                <div class="flex gap-2">
+                    <button id="play-b"
+                        class="h-12 w-20 rounded-full bg-deck-b text-black font-bold flex items-center justify-center hover:scale-105 transition-all shadow-lg"><span
+                            class="material-symbols-outlined">play_arrow</span></button>
+                    <button id="pause-b"
+                        class="h-12 w-12 rounded-full bg-surface border border-white/10 flex items-center justify-center hover:bg-white/10 hidden"><span
+                            class="material-symbols-outlined">pause</span></button>
+                    <button id="next-b"
+                        class="h-12 w-12 rounded-full bg-surface border border-white/10 flex items-center justify-center hover:bg-white/10 text-deck-b"><span
+                            class="material-symbols-outlined">skip_next</span></button>
+                </div>
+                <div class="flex gap-2">
+                    <button class="h-10 w-10 cue-btn rounded-md border border-white/10 text-gray-400 font-bold text-xs"
+                        data-deck="b" data-cue="1">1</button>
+                    <button class="h-10 w-10 cue-btn rounded-md border border-white/10 text-gray-400 font-bold text-xs"
+                        data-deck="b" data-cue="2">2</button>
+                    <button id="sync-b"
+                        class="h-10 px-3 bg-deck-b/10 border border-deck-b/20 text-deck-b text-[10px] font-bold rounded-md hover:bg-deck-b hover:text-black transition-all">SYNC</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Mixer Bottom -->
+    <footer class="bg-[#120d18] border-t border-white/5 p-4 h-32 relative">
+        <div class="flex items-center justify-between max-w-6xl mx-auto h-full gap-8">
+            <div class="flex-1 flex justify-end items-center gap-4">
+                <!-- EQ Controls A -->
+                <div class="flex gap-4 mr-6">
+                    <div class="flex flex-col items-center gap-1">
+                        <span id="val-eq-high-a" class="text-[8px] font-mono text-deck-a/80 italic">0.0</span>
+                        <div class="h-16 w-1.5 bg-white/5 rounded-full relative">
+                            <div id="eq-high-a"
+                                class="absolute bottom-1/2 left-0 w-full h-2 bg-deck-a rounded-full cursor-ns-resize shadow-lg">
+                            </div>
+                        </div>
+                        <span class="text-[8px] text-gray-500 uppercase font-bold">HI</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                        <span id="val-eq-mid-a" class="text-[8px] font-mono text-deck-a/80 italic">0.0</span>
+                        <div class="h-16 w-1.5 bg-white/5 rounded-full relative">
+                            <div id="eq-mid-a"
+                                class="absolute bottom-1/2 left-0 w-full h-2 bg-deck-a rounded-full cursor-ns-resize shadow-lg">
+                            </div>
+                        </div>
+                        <span class="text-[8px] text-gray-500 uppercase font-bold">MID</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                        <span id="val-eq-low-a" class="text-[8px] font-mono text-deck-a/80 italic">0.0</span>
+                        <div class="h-16 w-1.5 bg-white/5 rounded-full relative">
+                            <div id="eq-low-a"
+                                class="absolute bottom-1/2 left-0 w-full h-2 bg-deck-a rounded-full cursor-ns-resize shadow-lg">
+                            </div>
+                        </div>
+                        <span class="text-[8px] text-gray-500 uppercase font-bold">LOW</span>
+                    </div>
+                </div>
+                <!-- Volume Fader A -->
+                <div class="flex flex-col items-center gap-1">
+                    <span id="val-fader-a" class="text-[9px] font-mono text-deck-a font-bold">80%</span>
+                    <div class="h-24 w-8 bg-black/40 rounded-xl relative slider-v-cont border border-white/5">
+                        <div id="fader-a"
+                            class="absolute bottom-[80%] left-1/2 -translate-x-1/2 w-8 h-12 bg-gray-700 rounded-lg border-t border-white/10 cursor-ns-resize shadow-2xl flex items-center justify-center">
+                            <div class="w-4 h-[1px] bg-white/20"></div>
+                        </div>
+                    </div>
+                    <span class="text-[9px] text-gray-400 font-bold uppercase tracking-widest mt-1">Gain A</span>
+                </div>
+            </div>
+            <div class="w-64 flex flex-col items-center gap-2">
+                <div class="flex w-full justify-between text-[10px] font-bold text-gray-600 uppercase px-4"><span>Deck
+                        A</span><span>Crossfader</span><span>Deck B</span></div>
+                <div
+                    class="w-full h-10 bg-[#1a1122] rounded-full relative flex items-center px-2 shadow-inner border border-white/5">
+                    <div class="w-full h-1 bg-black/50 rounded-full"></div>
+                    <div id="crossfader"
+                        class="absolute left-1/2 -translate-x-1/2 w-12 h-8 bg-gray-700 rounded-full border border-white/10 shadow-xl cursor-ew-resize z-10 transition-shadow hover:shadow-primary/30">
+                    </div>
+                </div>
+            </div>
+            <div class="flex-1 flex justify-start items-center gap-4">
+                <!-- Volume Fader B -->
+                <div class="flex flex-col items-center gap-1">
+                    <span id="val-fader-b" class="text-[9px] font-mono text-deck-b font-bold">80%</span>
+                    <div class="h-24 w-8 bg-black/40 rounded-xl relative slider-v-cont border border-white/5">
+                        <div id="fader-b"
+                            class="absolute bottom-[80%] left-1/2 -translate-x-1/2 w-8 h-12 bg-gray-700 rounded-lg border-t border-white/10 cursor-ns-resize shadow-2xl flex items-center justify-center">
+                            <div class="w-4 h-[1px] bg-white/20"></div>
+                        </div>
+                    </div>
+                    <span class="text-[9px] text-gray-400 font-bold uppercase tracking-widest mt-1">Gain B</span>
+                </div>
+                <!-- EQ Controls B -->
+                <div class="flex gap-4 ml-6">
+                    <div class="flex flex-col items-center gap-1">
+                        <span id="val-eq-low-b" class="text-[8px] font-mono text-deck-b/80 italic">0.0</span>
+                        <div class="h-16 w-1.5 bg-white/5 rounded-full relative">
+                            <div id="eq-low-b"
+                                class="absolute bottom-1/2 left-0 w-full h-2 bg-deck-b rounded-full cursor-ns-resize shadow-lg">
+                            </div>
+                        </div>
+                        <span class="text-[8px] text-gray-500 uppercase font-bold">LOW</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                        <span id="val-eq-mid-b" class="text-[8px] font-mono text-deck-b/80 italic">0.0</span>
+                        <div class="h-16 w-1.5 bg-white/5 rounded-full relative">
+                            <div id="eq-mid-b"
+                                class="absolute bottom-1/2 left-0 w-full h-2 bg-deck-b rounded-full cursor-ns-resize shadow-lg">
+                            </div>
+                        </div>
+                        <span class="text-[8px] text-gray-500 uppercase font-bold">MID</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                        <span id="val-eq-high-b" class="text-[8px] font-mono text-deck-b/80 italic">0.0</span>
+                        <div class="h-16 w-1.5 bg-white/5 rounded-full relative">
+                            <div id="eq-high-b"
+                                class="absolute bottom-1/2 left-0 w-full h-2 bg-deck-b rounded-full cursor-ns-resize shadow-lg">
+                            </div>
+                        </div>
+                        <span class="text-[8px] text-gray-500 uppercase font-bold">HI</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
